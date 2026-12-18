@@ -250,42 +250,13 @@ def create_selection_check(active: bool) -> ctk.CTkImage:
 
 
 def create_tray_image(status: str = "idle", anonymous: bool = True) -> Image.Image:
-    """Generates a 64x64 tray icon. Uses a minimal neutral system ring in anonymous mode."""
-    if anonymous:
-        img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-        draw = ImageDraw.Draw(img)
-        outer = (142, 142, 147, 230)
-        inner = (52, 199, 89, 255) if status == "running" else (142, 142, 147, 220)
-        draw.ellipse([(10, 10), (54, 54)], outline=outer, width=5)
-        draw.ellipse([(22, 22), (42, 42)], fill=inner)
-        return img
-
-    mouse_png_path = get_resource_path(os.path.join("assets", "mouse.png"))
-    if os.path.exists(mouse_png_path):
-        try:
-            base = Image.open(mouse_png_path).convert("RGBA")
-            bbox = base.getbbox()
-            if bbox:
-                base = base.crop(bbox)
-            w, h = base.size
-            max_dim = max(w, h)
-            square = Image.new("RGBA", (max_dim, max_dim), (0, 0, 0, 0))
-            square.paste(base, ((max_dim - w) // 2, (max_dim - h) // 2), mask=base)
-            tray = square.resize((64, 64), Image.Resampling.LANCZOS)
-
-            draw = ImageDraw.Draw(tray)
-            color = (52, 199, 89, 255) if status == "running" else (0, 122, 255, 255)
-            draw.ellipse([(42, 42), (62, 62)], fill=(22, 22, 24, 255))
-            draw.ellipse([(45, 45), (59, 59)], fill=color)
-            return tray
-        except Exception:
-            pass
-
+    """Generates a 64x64 neutral system ring tray icon with active/idle indicator."""
     img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
-    fill_color = (52, 199, 89, 255) if status == "running" else (0, 122, 255, 255)
-    draw.rounded_rectangle([(14, 8), (50, 56)], radius=10, fill=fill_color)
-    draw.rectangle([(30, 14), (34, 26)], fill=(255, 255, 255, 240))
+    outer = (142, 142, 147, 230) if anonymous else (0, 122, 255, 220)
+    inner = (52, 199, 89, 255) if status == "running" else (142, 142, 147, 220)
+    draw.ellipse([(10, 10), (54, 54)], outline=outer, width=5)
+    draw.ellipse([(22, 22), (42, 42)], fill=inner)
     return img
 
 
@@ -373,8 +344,6 @@ class ModernMouseMoverApp(ctk.CTk):
 
         # Set Window & Taskbar Icon
         ico_file = get_resource_path("app_icon.ico")
-        if not os.path.exists(ico_file):
-            ico_file = get_resource_path(os.path.join("assets", "mouse.ico"))
         if os.path.exists(ico_file):
             try:
                 self.iconbitmap(ico_file)
@@ -1261,8 +1230,6 @@ class ModernMouseMoverApp(ctk.CTk):
         )
 
         ico_file = get_resource_path("app_icon.ico")
-        if not os.path.exists(ico_file):
-            ico_file = get_resource_path(os.path.join("assets", "mouse.ico"))
         if os.path.exists(ico_file):
             try:
                 dialog.iconbitmap(ico_file)

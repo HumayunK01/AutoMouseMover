@@ -1,4 +1,4 @@
-# <img src="assets/mouse.png" width="32" valign="middle" alt="WinInputHost Icon" /> Windows Input Device Host (`WinInputHost`)
+# <img src="assets/app_icon.png" width="32" valign="middle" alt="WinInputHost Icon" /> Windows Input Device Host (`WinInputHost`)
 
 [![CI](https://github.com/HumayunK01/AutoMouseMover/actions/workflows/ci.yml/badge.svg)](https://github.com/HumayunK01/AutoMouseMover/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/badge/Version-v2.1-007AFF.svg)](#)
