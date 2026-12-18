@@ -55,10 +55,10 @@ jobs:
             - **⌨️ Global Hotkeys**: `F6` (Start/Stop) and `F8` (Quick Hide to Tray).
 
             ### 📥 Download & Install
-            - **Installable / Portable**: Download `WinInputHost.exe` below and double-click to run, or run `WinInputHost.exe --setup` to install as a Windows app.
+            Download **`WinInputHost.exe`** below:
+            - **Run directly**: Double-click `WinInputHost.exe` to launch immediately.
+            - **Install as a Windows app**: Run `WinInputHost.exe --setup` to install to `%LOCALAPPDATA%\Programs\WinInputHost`, add Start Menu / Desktop shortcuts, and register in **Windows Settings → Apps → Installed Apps**.
           files: |
             dist/WinInputHost.exe
-            install.bat
-            uninstall.bat
           draft: false
           prerelease: false
