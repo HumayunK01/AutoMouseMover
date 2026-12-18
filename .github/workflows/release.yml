@@ -1,0 +1,64 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & Publish Release
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Unit Tests
+        run: |
+          python -m unittest discover -s tests -v
+
+      - name: Build WinInputHost.exe
+        run: |
+          pyinstaller WinInputHost.spec --noconfirm
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "Windows Input Device Host ${{ github.ref_name }} - Anonymous & Installable"
+          body: |
+            ## Windows Input Device Host (`WinInputHost`) ${{ github.ref_name }}
+
+            An anonymous, installable Windows utility with an Apple-inspired interface for natural cursor kinematics and idle prevention.
+
+            ### ✨ Highlights & Upgrades
+            - **🕵️ Anonymous Identity & Neutral Icon**: Renamed to `WinInputHost.exe` (`Windows Input Device Host`) with Windows-style PE metadata, rotatable neutral window titles, and a generic system-ring icon.
+            - **🛡️ Anti-Screen-Capture (`WDA_EXCLUDEFROMCAPTURE`)**: Excludes the window and dialogs from screenshots, Snipping Tool, OBS, and screen shares (Teams, Zoom, Slack).
+            - **🖱️ Win32 `SendInput` Kinematics**: Hardware-like relative mouse deltas (`MOUSEEVENTF_MOVE`), asymmetric Fitts's Law curves, micro-tremor, Gaussian timing, and non-repeating **Subtle Nudge**.
+            - **👻 Smart Idle (`GetLastInputInfo`)**: Stays completely silent while you type or move, nudging only when the system goes idle.
+            - **🍎 Apple-Inspired UI**: Segmented `Control` | `Privacy & Settings` navigation, macOS-style grouped settings cards, Windows 11 DWM chrome sync, and **Auto-Hide on Start**.
+            - **📦 Installable Windows App**: Run `WinInputHost.exe --setup` to install to `%LOCALAPPDATA%\Programs\WinInputHost`, register in **Installed Apps**, and optionally start silently in tray on sign-in (`--minimized --autostart`).
+            - **⌨️ Global Hotkeys**: `F6` (Start/Stop) and `F8` (Quick Hide to Tray).
+
+            ### 📥 Download & Install
+            - **Installable / Portable**: Download `WinInputHost.exe` below and double-click to run, or run `WinInputHost.exe --setup` to install as a Windows app.
+          files: |
+            dist/WinInputHost.exe
+            install.bat
+            uninstall.bat
+          draft: false
+          prerelease: false

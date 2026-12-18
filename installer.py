@@ -94,7 +94,7 @@ def _register_uninstall(install_dir: str, exe_path: str):
 def _set_startup_entry(exe_path: Optional[str]):
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, RUN_REG_PATH) as key:
         if exe_path:
-            winreg.SetValueEx(key, APP_ID, 0, winreg.REG_SZ, f'"{exe_path}" --minimized')
+            winreg.SetValueEx(key, APP_ID, 0, winreg.REG_SZ, f'"{exe_path}" --minimized --autostart')
         else:
             try:
                 winreg.DeleteValue(key, APP_ID)

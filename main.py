@@ -30,6 +30,7 @@ def main():
     parser.add_argument("--uninstall", action="store_true")
     parser.add_argument("--quiet", action="store_true")
     parser.add_argument("--minimized", action="store_true")
+    parser.add_argument("--autostart", action="store_true")
     args, _ = parser.parse_known_args()
 
     if args.setup:
@@ -60,8 +61,25 @@ def main():
             _msgbox(APP_DISPLAY_NAME, f"{APP_DISPLAY_NAME} has been uninstalled.")
         return
 
+    # Lower process priority to stay invisible in CPU/power monitors
+    try:
+        BELOW_NORMAL_PRIORITY_CLASS = 0x00004000
+        h_proc = ctypes.windll.kernel32.GetCurrentProcess()
+        ctypes.windll.kernel32.SetPriorityClass(h_proc, BELOW_NORMAL_PRIORITY_CLASS)
+    except Exception:
+        pass
+
+    # Prevent duplicate background processes in Task Manager
+    try:
+        mutex = ctypes.windll.kernel32.CreateMutexW(None, False, "Local\\WinInputHost_DeviceMutex")
+        ERROR_ALREADY_EXISTS = 183
+        if mutex and ctypes.windll.kernel32.GetLastError() == ERROR_ALREADY_EXISTS:
+            return
+    except Exception:
+        pass
+
     from app import run_app
-    run_app(start_minimized=args.minimized)
+    run_app(start_minimized=args.minimized, auto_start=args.autostart)
 
 
 if __name__ == "__main__":

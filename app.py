@@ -305,12 +305,13 @@ class ModernMouseMoverApp(ctk.CTk):
     WIN_W = 475
     WIN_H = 620
 
-    def __init__(self, start_minimized: bool = False):
+    def __init__(self, start_minimized: bool = False, auto_start: bool = False):
         super().__init__()
 
         self.disguise_name = random.choice(DISGUISE_IDENTITIES)
         self.disguise_enabled = True
         self.anti_capture_enabled = True
+        self.auto_hide_on_start = False
 
         self.title(self.disguise_name)
         self.geometry(f"{self.WIN_W}x{self.WIN_H}")
@@ -470,6 +471,8 @@ class ModernMouseMoverApp(ctk.CTk):
         self.after(200, self._tick_telemetry)
         if start_minimized:
             self.after(90, self.hide_to_background)
+        if auto_start:
+            self.after(140, self.start_mover)
 
     def _sync_native_window_effects(self):
         apply_apple_window_chrome(self, is_dark=(self.current_theme == "Dark"))
@@ -990,9 +993,19 @@ class ModernMouseMoverApp(ctk.CTk):
             subtitle=f'Shown as "{self.disguise_name}"',
             command=self._on_toggle_disguise,
             default_on=True,
-            show_divider=False,
+            show_divider=True,
             return_sub_label=True,
             extra_action=(self.icon_refresh, self.cycle_disguise_identity),
+        )
+
+        self.autohide_switch = self._add_settings_row(
+            parent=grp_privacy,
+            badge=self.settings_badges["handoff"],
+            title="Auto-Hide on Start",
+            subtitle="Move to system tray automatically when session starts",
+            command=self._on_toggle_autohide,
+            default_on=False,
+            show_divider=False,
         )
 
         # Group 3: Keyboard Shortcuts Card
@@ -1432,6 +1445,9 @@ class ModernMouseMoverApp(ctk.CTk):
         set_window_capture_excluded(self, self.anti_capture_enabled)
         self._refresh_privacy_pill()
 
+    def _on_toggle_autohide(self):
+        self.auto_hide_on_start = bool(self.autohide_switch.get())
+
     def _on_global_hotkey(self):
         self.after(0, self.toggle_mover)
 
@@ -1462,6 +1478,8 @@ class ModernMouseMoverApp(ctk.CTk):
         )
         self._update_hero_ui("running")
         self._update_tray_state("running")
+        if self.auto_hide_on_start:
+            self.after(350, self.hide_to_background)
 
     def stop_mover(self):
         self.engine.stop()
@@ -1507,9 +1525,9 @@ class ModernMouseMoverApp(ctk.CTk):
             self.countdown_bar.set(0.0)
 
 
-def run_app(start_minimized: bool = False):
+def run_app(start_minimized: bool = False, auto_start: bool = False):
     try:
-        app = ModernMouseMoverApp(start_minimized=start_minimized)
+        app = ModernMouseMoverApp(start_minimized=start_minimized, auto_start=auto_start)
         app.mainloop()
     except KeyboardInterrupt:
         pass
