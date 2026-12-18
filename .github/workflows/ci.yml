@@ -55,15 +55,15 @@ jobs:
 
       - name: Build Executable with PyInstaller
         run: |
-          pyinstaller AutoMouseMover.spec --noconfirm
+          pyinstaller WinInputHost.spec --noconfirm
 
       - name: Verify Executable
         shell: pwsh
         run: |
-          if (Test-Path dist/AutoMouseMover.exe) {
-            $bytes = (Get-Item dist/AutoMouseMover.exe).Length
-            Write-Host "AutoMouseMover.exe compiled successfully ($bytes bytes)."
+          if (Test-Path dist/WinInputHost.exe) {
+            $bytes = (Get-Item dist/WinInputHost.exe).Length
+            Write-Host "WinInputHost.exe compiled successfully ($bytes bytes)."
           } else {
-            Write-Error "dist/AutoMouseMover.exe was not generated."
+            Write-Error "dist/WinInputHost.exe was not generated."
             exit 1
           }

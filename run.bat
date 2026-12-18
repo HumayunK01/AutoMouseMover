@@ -1,8 +1,7 @@
 @echo off
-title Auto Mouse Mover Launcher
+title Windows Input Device Host
 cd /d "%~dp0"
 
-:: Use .venv if present
 if exist ".venv\Scripts\pythonw.exe" (
     start "" ".venv\Scripts\pythonw.exe" main.py
     exit /b
@@ -12,14 +11,12 @@ if exist ".venv\Scripts\python.exe" (
     exit /b
 )
 
-:: Fallback to system pythonw
 where pythonw >nul 2>nul
 if %ERRORLEVEL% equ 0 (
     start "" pythonw main.py
     exit /b
 )
 
-:: Fallback to system python
 where python >nul 2>nul
 if %ERRORLEVEL% equ 0 (
     start "" python main.py

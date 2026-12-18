@@ -1,138 +1,131 @@
-# <img src="assets/mouse.png" width="36" valign="middle" alt="Auto Mouse Mover Logo" /> Auto Mouse Mover
+# <img src="assets/mouse.png" width="32" valign="middle" alt="WinInputHost Icon" /> Windows Input Device Host (`WinInputHost`)
 
 [![CI](https://github.com/HumayunK01/AutoMouseMover/actions/workflows/ci.yml/badge.svg)](https://github.com/HumayunK01/AutoMouseMover/actions/workflows/ci.yml)
-[![Latest Release](https://img.shields.io/github/v/release/HumayunK01/AutoMouseMover?color=success&label=Release)](https://github.com/HumayunK01/AutoMouseMover/releases/latest)
-[![Direct Download](https://img.shields.io/badge/Download-AutoMouseMover.exe-4f46e5?logo=windows&logoColor=white)](https://github.com/HumayunK01/AutoMouseMover/releases/latest/download/AutoMouseMover.exe)
+[![Version](https://img.shields.io/badge/Version-v2.1-007AFF.svg)](#)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform: Windows](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6.svg)](https://microsoft.com/windows)
-[![Offline Safe](https://img.shields.io/badge/Network-100%25%20Offline%20(No%20Telemetry)-brightgreen.svg)](#)
+[![Offline Safe](https://img.shields.io/badge/Network-100%25%20Offline%20(Zero%20Telemetry)-34C759.svg)](#)
 
-> A lightweight, offline Windows utility for simulating periodic cursor movement and preventing unwanted system idle states.
+> An anonymous, installable Windows utility with an Apple-inspired interface for natural cursor kinematics and system idle prevention.
 
-Auto Mouse Mover is designed for long-running computational jobs, presentations, reading sessions, and continuous display monitoring where systems would otherwise go to sleep or screensavers kick in. Rather than blindly jumping cursor coordinates, it combines smooth cubic Bézier trajectories, subtle micro-nudges, randomized intervals, and an automatic user handoff system that yields immediately when you touch your mouse.
-
----
-
-## 📸 Visual Preview & Workflow
-
-| 1. Idle / Configuration | 2. Active / Running State | 3. Smart Exit / Tray Dialog |
-| :---: | :---: | :---: |
-| ![Normal Preview](assets/preview.png) | ![Running Preview](assets/runningpreview.png) | ![Exit Dialog Preview](assets/exitpreview.png) |
-| **Configure Modes & Timers**<br>Select movement strategies, base intervals, and timing variations. | **Active Simulation**<br>Live countdown progress, move counters, and active status display. | **Zero Desktop Clutter**<br>Minimize silently to the Windows system tray or exit cleanly. |
+**Windows Input Device Host (`WinInputHost`)** prevents unwanted system sleep, screen locks, and idle states without robotic cursor patterns or obvious window footprints. Built around native Win32 `SendInput` relative deltas, OS idle-time awareness (`GetLastInputInfo`), anti-screen-capture window affinity (`WDA_EXCLUDEFROMCAPTURE`), and a clean macOS System Settings–inspired UI, it stays out of your way while you work.
 
 ---
 
-## ✨ Features & Engineering Highlights
+## ✨ Highlights & Capabilities
 
-- **🌊 Smooth Wander (Cubic Bézier Curves)**: Generates curved cursor paths using cubic Bézier equations with acceleration and deceleration profiles instead of rigid linear jumps.
-- **🛡️ Smart User Handoff**: Continuously calculates cursor delta. If physical user movement is detected (`>10px`), the engine pauses automatically so it never fights your hand, resuming smoothly when you become idle.
-- **🥷 Stealth Nudge Mode**: Performs sub-pixel / 1–2px micro-shifts that keep system timers active without causing visual distraction during reading or presentations.
-- **🎲 Randomized Interval Jitter**: Applies configurable timing variations between movement cycles to prevent fixed-period repetition.
-- **📥 Background System Tray & Global Hotkey (`F6`)**: Minimizes cleanly to the Windows notification tray (hidden from taskbar and Alt+Tab) and toggles from any application via the `F6` global hotkey.
-- **☕ Native Win32 Sleep Prevention**: Interfaces directly with `kernel32.SetThreadExecutionState` (`ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED`) to request active system and display power states.
-- **🔒 Zero Telemetry & Fully Offline**: No network sockets, no cloud dependencies, no analytics. Works entirely offline by design.
-- **🚀 Portable & No Admin Rights Required**: Operates strictly within user space using Win32 API ctypes bindings. Requires no installer, setup wizard, or UAC elevation.
+### 🍎 Apple-Inspired, Intuitive Interface
+- **Segmented Two-Tab Navigation (`Control` | `Privacy & Settings`)**: Everyday controls live on a clean primary view, while power, handoff, and stealth options are organized into macOS-style grouped settings cards with 4× supersampled squircle icon badges and Apple Green switches.
+- **Control Center Live Status Card**: Displays a glowing status orb (**Ready**, **Keeping PC Active**, **Standing By**, **Paused for You**), live nudge counter, OS idle readout, and a smooth progress bar tracking the countdown to the next movement.
+- **Native Windows 11 DWM Chrome Sync**: Dynamically matches the native window titlebar color and rounded window corners (`DwmSetWindowAttribute`) to Light (`#F5F5F7`) and Dark (`#161618`) modes using `Segoe UI Variable` typography.
+
+### 🕵️ Anonymity & Anti-Detection
+- **Invisible to Screen Capture (`WDA_EXCLUDEFROMCAPTURE`)**: Uses Win32 `SetWindowDisplayAffinity` so the main window and dialogs do not appear in screenshots (`Win+Shift+S`), Snipping Tool, OBS, or screen shares (Teams, Zoom, Slack).
+- **Disguised Identity & PE Metadata**: Compiles as `WinInputHost.exe` (`Windows Input Device Host`) with Windows-style PE version metadata, a neutral `AppUserModelID`, a minimal system-ring tray icon, and rotatable window titles (`Input Device Host`, `Display Calibration Host`, `HID Touchpad Service`, `Desktop Audio Monitor`, `System Power Host`).
+- **Hardware-Like Win32 `SendInput` Kinematics**: Replaces `SetCursorPos` teleportation with relative `INPUT_MOUSE` (`MOUSEEVENTF_MOVE`) deltas, asymmetric Fitts's Law acceleration/deceleration curves, subtle mid-flight hand micro-tremor, variable polling intervals, Gaussian timing jitter, and occasional natural overshoot + settle-back.
+- **Zero Disk & Network Footprint**: 100% offline with zero sockets, analytics, or crash log files written to disk.
+
+### 📦 Installable Windows Application
+- **Built-In GUI & CLI Installer**: Installs per-user to `%LOCALAPPDATA%\Programs\WinInputHost` (no UAC or admin rights required), registers in **Windows Settings → Apps → Installed Apps**, creates Start Menu and Desktop shortcuts, and optionally launches silently in the system tray on Windows sign-in (`--minimized`).
 
 ---
 
-## 🎯 Movement Strategies
+## 🎯 Movement Styles
 
-| Mode | Behavior | Ideal Use Case |
+| Style | Behavior | Best For |
 | :--- | :--- | :--- |
-| **🌊 Smooth Wander** | Traverses curved cubic Bézier paths with acceleration and deceleration. | Natural cursor movement across display boundaries. |
-| **🥷 Stealth Nudge** | Micro-shifts the cursor 1–2 pixels and immediately returns. | Presentations, reading, videos, or full-screen dashboards. |
-| **🔄 Gentle Circle** | Smoothly drifts in an orbital elliptical loop around the current position. | Continuous, predictable activity keeping displays awake. |
-| **⚡ Random Jump** | Coordinates randomized jumps across multi-monitor virtual screen bounds. | Multi-display testing and keeping secondary workspaces active. |
+| **👻 Smart Idle** *(Default)* | Queries `GetLastInputInfo` and stays completely silent while you type or move; nudges only when idle. | Seamless all-day background use with minimal synthetic input. |
+| **🛡️ Subtle Nudge** | Non-repeating 1–3 px organic micro-drift in place with imperfect drift-back (zero bounce signature). | Reading, presentations, dashboards, or full-screen video. |
+| **🌬️ Natural Glide** | Asymmetric cubic Bézier trajectories across safe workspace bounds with micro-tremor and variable polling. | Realistic human pointer motion across single or multi-monitor setups. |
+| **🪐 Gentle Orbit** | Smooth, randomized elliptical drift around the current cursor position. | Continuous, visible keep-awake indication. |
 
 ---
 
-## 📥 Download & Installation
+## ⌨️ Global Keyboard Shortcuts
 
-### Option 1: Standalone Executable (Recommended)
-
-1. Download **[`AutoMouseMover.exe`](https://github.com/HumayunK01/AutoMouseMover/releases/latest/download/AutoMouseMover.exe)** from the [Latest GitHub Release](https://github.com/HumayunK01/AutoMouseMover/releases/latest).
-2. Run the executable. No installation wizard, registry edits, or administrator privileges are required.
-3. *(Optional)* Run `CreateDesktopShortcut.bat` to place an official shortcut with the bundled application icon on your Desktop.
+| Shortcut | Scope | Action |
+| :---: | :---: | :--- |
+| **`F6`** | Global (any app) | **Start / Stop** session |
+| **`F8`** | Global (any app) | **Quick Hide** (instantly hides window from screen & taskbar to system tray) |
+| **`Esc`** | App focused | **Send to Tray** |
+| **`Space`** | App focused | **Start / Stop** session |
 
 ---
 
-### Option 2: Run from Source (Python)
+## 📥 Installation & Usage
+
+### Option 1: Built-In Windows Installer Wizard (Recommended)
+
+1. Build or download `WinInputHost.exe` and double-click **`install.bat`** (or run `WinInputHost.exe --setup`).
+2. Toggle your preferences (**Desktop Shortcut**, **Start Menu Entry**, **Start on Sign-In**) and click **Install**.
+3. To uninstall at any time, open **Windows Settings → Apps → Installed Apps → Windows Input Device Host**, or run **`uninstall.bat`** / `WinInputHost.exe --uninstall`.
+
+#### Command-Line Flags
+```powershell
+WinInputHost.exe              # Launch main application
+WinInputHost.exe --minimized  # Launch hidden directly in the Windows system tray
+WinInputHost.exe --setup      # Open the graphical Installer / Uninstaller wizard
+WinInputHost.exe --install --quiet    # Silent per-user installation
+WinInputHost.exe --uninstall --quiet  # Silent uninstallation & cleanup
+```
+
+### Option 2: Compile an Inno Setup Installer (`WinInputHostSetup.exe`)
+
+If [Inno Setup](https://jrsoftware.org/isinfo.php) (`iscc`) is installed, you can package `dist\WinInputHost.exe` into a standalone setup installer:
+
+```powershell
+pyinstaller WinInputHost.spec --noconfirm
+iscc installer\WinInputHost.iss
+```
+
+### Option 3: Run & Build from Python Source
 
 ```powershell
 # 1. Clone the repository
 git clone https://github.com/HumayunK01/AutoMouseMover.git
 cd AutoMouseMover
 
-# 2. Set up virtual environment
+# 2. Create virtual environment & install dependencies
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-
-# 3. Install dependencies & launch
 pip install -r requirements.txt
+
+# 3. Launch application (or double-click run.bat)
 python main.py
-```
-*(Or double-click `run.bat` to launch automatically.)*
 
----
-
-## 🏗️ Architecture & Implementation
-
-The project is structured with strict separation between presentation, state orchestration, and OS input generation:
-
-```
-AutoMouseMover/
-├── main.py                  # Entrypoint bootstrap & environment resolution
-├── app.py                   # CustomTkinter GUI, theme handling, hotkey thread & tray
-├── mover_engine.py          # Win32 ctypes input dispatch, Bezier math, and handoff logic
-├── tests/
-│   └── test_mover_engine.py # Automated unit tests for math, thresholds, and lifecycle
-├── assets/                  # High-DPI icons, vector graphics, and bundled fonts
-├── AutoMouseMover.spec      # PyInstaller compilation specification
-└── .github/workflows/ci.yml # Continuous Integration (test matrix + build verification)
-```
-
-### Win32 API Integration Details
-
-- **Input Dispatch**: Dispatches cursor coordinates and zero-delta move events via `ctypes.windll.user32.SetCursorPos` and `mouse_event(MOUSEEVENTF_MOVE, 0, 0, 0, 0)`, actively updating the Windows user input timestamp (`GetLastInputInfo`).
-- **Power Management**: Calls `kernel32.SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED)` to inform the Windows power subsystem that the application requires the display and system to remain in a working state.
-- **Desktop Context Isolation**: Calls `user32.OpenInputDesktop` to ensure background execution threads remain attached to the active interactive input desktop session without access-denied errors.
-
----
-
-## 🧪 Testing
-
-The repository includes a comprehensive unit test suite covering Bézier mathematical formulas, multi-monitor bounds resolution, user handoff thresholding, and engine lifecycle:
-
-```powershell
+# 4. Run unit test suite
 python -m unittest discover -s tests -v
-```
 
-Automated testing and build verification are continuously validated across Python 3.10, 3.11, and 3.12 via GitHub Actions.
+# 5. Compile standalone WinInputHost.exe
+pyinstaller WinInputHost.spec --noconfirm
+```
 
 ---
 
-## 🔨 Building the Executable
+## 🏗️ Architecture & Project Structure
 
-You can compile the application, bundled fonts, and vector assets into a single standalone `.exe` using PyInstaller:
-
-```powershell
-pyinstaller AutoMouseMover.spec --noconfirm
+```text
+WinInputHost/
+├── main.py                  # CLI bootstrap (--setup, --install, --uninstall, --minimized, --quiet)
+├── app.py                   # Apple-inspired CustomTkinter UI, DWM chrome sync, anti-capture & tray
+├── mover_engine.py          # Win32 SendInput relative dispatch, Fitts kinematics & GetLastInputInfo
+├── installer.py             # Per-user installer wizard, HKCU Uninstall/Run registry & shortcuts
+├── version_info.txt         # Windows PE VersionInfo resource embedded into WinInputHost.exe
+├── WinInputHost.spec        # PyInstaller single-file build specification
+├── install.bat              # One-click installer launcher
+├── uninstall.bat            # One-click uninstaller launcher
+├── run.bat                  # Source launcher (auto-detects .venv or system pythonw)
+├── installer/
+│   └── WinInputHost.iss     # Inno Setup script for generating WinInputHostSetup.exe
+├── assets/                  # Bundled icons, high-DPI graphics, and fallback fonts
+├── tests/
+│   ├── test_mover_engine.py # Unit tests for kinematics, ABI struct sizes, SendInput & handoff
+│   └── test_installer.py    # Unit tests for Windows install/uninstall paths & registry calls
+└── .github/workflows/ci.yml # GitHub Actions CI (Python 3.10–3.12 test matrix + EXE build check)
 ```
-
-The compiled binary will be generated in `dist/AutoMouseMover.exe`.
-
----
-
-## ⌨️ Global Shortcuts & Controls
-
-| Shortcut | Function | Context |
-| :---: | :--- | :--- |
-| **`F6`** | **Global Toggle**: Start / Stop mouse movement | Works globally across any active application or game |
-| **`Space`** | Toggle Start / Stop | When the application window is focused |
-| **`Esc`** | Minimize to background System Tray | When the application window is focused |
 
 ---
 
 ## 📄 License
 
-This project is licensed under the **[MIT License](LICENSE)**.
+Released under the [MIT License](LICENSE).
